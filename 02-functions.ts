@@ -8,78 +8,61 @@ class Order {
     public items: string[],
     public quantities: number[],
     public prices: number[],
-    public address: string
+    public address: string,
+    public cardNumber: string
   ) {}
 }
 
 class RestaurantSystem {
   private orders: Order[] = [];
 
-  processOrder(
-    name: string,
-    phone: string,
-    items: string[],
-    quantities: number[],
-    prices: number[],
-    address: string,
-    cardNumber: string
-  ): boolean {
-    if (name == "" || phone == "") {
-      console.log("Customer missing");
+  processOrder(order: Order): boolean {
+    if (this.checkOrder(order)) {
       return false;
-    } else {
-      if (phone.length < 10) {
-        console.log("Bad phone");
-        return false;
-      } else {
-        if (items.length == 0) {
-          console.log("No items");
-          return false;
-        } else {
+    }
+
+    {
+      {
+        {
           let subtotal = 0;
-          for (let i = 0; i < items.length; i++) {
-            if (quantities[i] <= 0) {
+          for (let i = 0; i < order.items.length; i++) {
+            if (order.quantities[i] <= 0) {
               console.log("Bad qty");
               return false;
             }
-            subtotal += prices[i] * quantities[i];
+            subtotal += order.prices[i] * order.quantities[i];
           }
 
           let delivery = subtotal > 50 ? 0 : 5;
           const tax = subtotal * 0.1;
           const total = subtotal + delivery + tax;
 
-          if (address.length < 10) {
-            console.log("Bad addr");
-            return false;
-          } else {
-            if (cardNumber.length != 16) {
-              console.log("Bad card");
-              return false;
-            } else {
+          {
+            {
               console.log("Charging: $" + total);
 
               const orderId = Math.floor(Math.random() * 10000);
-              const order = new Order(
-                orderId,
-                name,
-                phone,
-                items,
-                quantities,
-                prices,
-                address
+              const newOrder = new Order(
+                order.id,
+                order.customerName,
+                order.customerPhone,
+                order.items,
+                order.quantities,
+                order.prices,
+                order.address,
+                order.cardNumber
               );
 
               this.orders.push(order);
 
               console.log("ORDER #" + orderId);
-              for (let i = 0; i < items.length; i++) {
-                console.log(items[i] + " x" + quantities[i]);
+              for (let i = 0; i < order.items.length; i++) {
+                console.log(order.items[i] + " x" + order.quantities[i]);
               }
               console.log("Total: $" + total);
 
               console.log("KITCHEN: #" + orderId);
-              console.log("SMS to " + phone);
+              console.log("SMS to " + order.customerPhone);
 
               return true;
             }
@@ -87,6 +70,45 @@ class RestaurantSystem {
         }
       }
     }
+  }
+
+  checkOrder(order: Order) {
+    if (order.customerName == "" || order.customerPhone == "") {
+      console.log("Customer missing");
+      return false;
+    }
+
+    if (order.customerPhone.length < 10) {
+      console.log("Bad phone");
+      return false;
+    }
+
+    if (order.items.length == 0) {
+      console.log("No items");
+      return false;
+    }
+
+    for (let i = 0; i < order.items.length; i++) {
+      if (order.quantities[i] <= 0) {
+        console.log("Bad qty");
+        return false;
+      }
+    }
+
+    if (order.address.length < 10) {
+      console.log("Bad addr");
+      return false;
+    }
+
+    if (order.cardNumber.length != 16) {
+      console.log("Bad card");
+      return false;
+    }
+    return true;
+  }
+
+  checkCard(): Boolean {
+    return true;
   }
 
   cancelOrder(orderId: number): void {
@@ -116,7 +138,8 @@ class RestaurantSystem {
 function main02() {
   const restaurant = new RestaurantSystem();
 
-  const success = restaurant.processOrder(
+  const tempOrder = new Order(
+    1234,
     "Alice",
     "5551234567",
     ["Pizza", "Salad"],
@@ -125,6 +148,8 @@ function main02() {
     "123 Main Street",
     "4111111111111111"
   );
+
+  const success = restaurant.processOrder(tempOrder);
 
   if (success) {
     console.log("Success!");
